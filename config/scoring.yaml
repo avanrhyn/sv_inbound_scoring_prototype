@@ -87,4 +87,4 @@ agent:
   skyvern_task_timeout_seconds: 300   # capped at the agent's time left; on timeout the task is cancelled
   skyvern_poll_seconds: 5       # how often to check on a running Skyvern task
   skyvern_max_steps: 10
-  prompt_version: "v4"          # part of the cache key; v2: classify_text definitions, v3: benchmarks after browsing, v4: employee_range
+  prompt_version: "v5"          # part of the cache key; v2: classify definitions, v3: benchmarks after browsing, v4: employee_range, v5: no usage tool

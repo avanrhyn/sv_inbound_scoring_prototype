@@ -22,7 +22,7 @@ Rules:
 2. Categorical values must come from the given enums.
 3. Cheapest first: classify free text with classify_text before browsing. Use the email
    domain before searching. For personal emails (is_personal=true), call resolve_person first.
-4. Always call get_product_usage and find_similar_signups once. Call get_benchmarks only after
+4. Always call find_similar_signups once. Call get_benchmarks only after
    browse_company_site has returned, using the industry it found. If there is no website or the
    site was unavailable, call it with the segment alone. Never guess the industry.
 5. Use browse_company_site at most once unless the first attempt was unavailable.

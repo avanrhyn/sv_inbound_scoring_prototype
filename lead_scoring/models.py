@@ -47,9 +47,9 @@ FactName = Literal[
 
 Dimension = Literal["fit", "need", "readiness"]
 Route = Literal["ae", "self_serve"]
-SignalSource = Literal["form", "agent", "form+agent"]
+SignalSource = Literal["form", "agent", "form+agent", "usage"]
 EnrichmentStatus = Literal["cached", "live", "partial", "failed"]
-TraceKind = Literal["llm", "tool_call", "tool_result", "facts", "budget", "error", "cache"]
+TraceKind = Literal["usage", "llm", "tool_call", "tool_result", "facts", "budget", "error", "cache"]
 
 # A signal score: 0 negative, 1 weak, 2 moderate, 3 strong.
 Score = Annotated[int, Field(ge=0, le=3)]
@@ -76,7 +76,7 @@ class Signup(BaseModel):
     demo_requested: bool = False
     webinar_signup: bool = False
     why_now_text: str | None = None
-    # Product usage is not on the signup. The agent gets it from get_product_usage (a mock).
+    # Product usage is not on the signup. It comes from our own fact store, never from the agent.
 
     @property
     def email_domain(self) -> str:

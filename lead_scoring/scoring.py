@@ -312,19 +312,19 @@ def why_now_stage_signal(facts: UsableFacts, cfg: ScoringConfig) -> Signal:
 def first_run_within_2d_signal(facts: UsableFacts, cfg: ScoringConfig) -> Signal:
     """Getting a run working within two days shows they're actively building."""
     first_run = fact_value(facts, "first_run_within_2d")
-    return make_signal("first_run_within_2d", "readiness", "agent", cfg.readiness.first_run_within_2d, first_run)
+    return make_signal("first_run_within_2d", "readiness", "usage", cfg.readiness.first_run_within_2d, first_run)
 
 
 def saved_credentials_signal(facts: UsableFacts, cfg: ScoringConfig) -> Signal:
     """Saving login credentials means they plan to automate real accounts."""
     saved = fact_value(facts, "saved_credentials")
-    return make_signal("saved_credentials", "readiness", "agent", cfg.readiness.saved_credentials, saved)
+    return make_signal("saved_credentials", "readiness", "usage", cfg.readiness.saved_credentials, saved)
 
 
 def run_volume_trend_signal(facts: UsableFacts, cfg: ScoringConfig) -> Signal:
     """Whether their weekly runs are growing. Rising usage is the clearest buying signal."""
     trend = fact_value(facts, "run_volume_trend")
-    return make_signal("run_volume_trend", "readiness", "agent", cfg.readiness.run_volume_trend, trend)
+    return make_signal("run_volume_trend", "readiness", "usage", cfg.readiness.run_volume_trend, trend)
 
 
 # --- All signals -------------------------------------------------------------------------------
@@ -365,16 +365,31 @@ def form_signals(signup: Signup, cfg: ScoringConfig) -> list[Signal]:
     return all_signals(signup, {}, cfg)
 
 
-def gaps(signals: list[Signal]) -> list[str]:
-    """Names of signals that are still unknown.
+# Usage signals come from our own product events (the fact store), never from the agent.
+USAGE_SIGNALS = ["first_run_within_2d", "saved_credentials", "run_volume_trend"]
 
-    Before enrichment this is what the agent is told to fill; after, it's what the AE should ask about.
-    Skipped positive-only signals aren't gaps: "no demo requested" is an answer, not a blank.
+
+def missing_signals(signals: list[Signal]) -> list[str]:
+    """Names of signals that are still unknown: the questions an AE should ask.
+
+    Skipped positive-only signals aren't missing: "no demo requested" is an answer, not a blank.
     """
     names = []
     for signal in signals:
         if signal.score is None and signal.note != SKIPPED_NOTE:
             names.append(signal.name)
+    return names
+
+
+def gaps(signals: list[Signal]) -> list[str]:
+    """The unknown signals the agent is told to fill, so it works on the gaps only.
+
+    Usage signals are left out: they come from our own product events, never from the agent.
+    """
+    names = []
+    for name in missing_signals(signals):
+        if name not in USAGE_SIGNALS:
+            names.append(name)
     return names
 
 
@@ -579,7 +594,7 @@ def score(signup: Signup, facts: list[Fact], cfg: ScoringConfig) -> ScoreResult:
         signals=signals,
         facts=list(usable.values()),
         top_drivers=drivers,
-        missing=gaps(signals),
+        missing=missing_signals(signals),
         flags=flags,
         enrichment="none",
     )

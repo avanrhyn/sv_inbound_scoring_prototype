@@ -9,7 +9,7 @@ plain functions driven by `config/scoring.yaml`, so every result can be reproduc
 retuned without rerunning the agent.
 
 ```
-Signup → knockout → enrichment agent (facts) → facts → signals (config) → score → minimums → route → shadow verdict (shown, never routes) → AE brief
+Signup → knockout → enrichment agent (facts) + usage (fact store) → signals (config) → score → minimums → route → shadow verdict (shown, never routes) → AE brief
 ```
 
 If the agent fails in any way, the lead is scored on the form alone and flagged. It is never dropped.
@@ -70,10 +70,19 @@ The five demo leads each test one design decision:
 | Unknown is not zero | A blank field is left out of the average and listed as a question for the AE | Treat blanks as 0 |
 | Low-confidence facts are treated as unknown | A guess never counts as evidence | Trust the model's output as-is |
 | Mock the lookups; Skyvern and the LLM run live | Every mock returns the real source's shape and is labelled `[mock]`, so swapping in a vendor changes one function | Build every integration, or mock everything |
+| Usage is first-party data, written to the fact store as it happens | Rescoring is free; the agent only runs for enrichment | The agent fetches usage on every run |
 | Cache agent results by lead and prompt version, not config | Config changes are free; prompt changes invalidate stale facts | Call Skyvern on every run |
 | Headcount isn't scored; it's an optional routing exception | A small team in a big company can have tiny volume, but landing one can be worth it, so it's a switch to backtest, not a weight | Company size as a fit signal |
 | A library plus a CLI | `score_signup()` is the interface; HTTP is just a transport | A FastAPI service |
 | A shadow verdict from Claude, shown but never used to route | Measure agent judgment against the rules before trusting it with routing | Let the agent route |
+
+## Usage
+
+Product usage (first successful run, saved credentials, weekly run trend) is our own first-party
+data, so the agent never fetches it. Usage facts are written to the fact store as product events
+happen, and every run reads them fresh. A new usage fact therefore rescores the lead in
+milliseconds without calling the agent, so a self-serve lead can cross a minimum and move to an AE.
+In the demo, `data/fixtures.json` stands in for the fact store.
 
 ## Strategic logo switch
 
@@ -125,7 +134,7 @@ free text), but it shows where the gaps are:
 
 - Resolve personal emails through a person-enrichment vendor (the `resolve_person` mock shows the shape).
 - Add an optional company website field to the signup form: the cheapest enrichment there is.
-- Rescore leads as product usage arrives, so self-serve leads can move up to AE.
+- Wire product events into the fact store, so each usage event triggers a rescore automatically (the scoring side already works; see Usage).
 - Backtest on day-one data (fields as recorded at signup, not filled in later), and set the minimums and weights from it.
 - Measure cost per enriched lead (one Skyvern task plus LLM tokens) and decide whether to run the agent on every lead or only near a minimum.
 

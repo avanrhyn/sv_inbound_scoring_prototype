@@ -57,7 +57,8 @@ def turn(*calls: tuple[str, dict[str, Any]]) -> LLMResponse:
     return LLMResponse(text="", tool_calls=tool_calls, stop_reason="tool_use", raw_content=[])
 
 
-USAGE = ("get_product_usage", {})
+# A mock lookup that records facts: the fixtures have a person behind this email.
+LOOKUP = ("resolve_person", {"email": "sam.okafor.ops@gmail.com"})
 SUBMIT_INDUSTRY = (
     "submit_facts",
     {"facts": [{"name": "industry", "value": "Hospitals and Health Care", "evidence": "home page",
@@ -74,7 +75,7 @@ SUBMIT_BAD_NAME = (
 
 @pytest.fixture
 def lead(make_signup) -> Signup:
-    """lead_1 has product usage in the fixtures, so get_product_usage returns real facts."""
+    """A work-email lead; the scripted tool calls decide what the agent finds."""
     return make_signup(id="lead_1")
 
 
@@ -109,27 +110,27 @@ def tool_results(result: EnrichmentResult, tool: str) -> list[Any]:
 
 
 def test_happy_path_keeps_tool_facts_and_submitted_facts(cfg, lead):
-    llm = FakeLLM([turn(USAGE), turn(SUBMIT_INDUSTRY)])
+    llm = FakeLLM([turn(LOOKUP), turn(SUBMIT_INDUSTRY)])
     result = run_agent(lead, cfg, llm)
 
     assert result.status == "live"
-    assert "first_run_within_2d" in fact_names(result)  # recorded by the tool
+    assert "employer" in fact_names(result)  # recorded by the lookup tool
     assert "industry" in fact_names(result)  # submitted by the agent
 
 
 def test_budget_stops_tools_and_keeps_partial_facts(cfg, lead):
     # The agent never submits; it just keeps calling a tool.
     small_cfg = with_limits(cfg, max_tool_calls=2, max_llm_turns=10)
-    result = run_agent(lead, small_cfg, FakeLLM([turn(USAGE)]))
+    result = run_agent(lead, small_cfg, FakeLLM([turn(LOOKUP)]))
 
     assert result.status == "partial"
-    assert len(tool_results(result, "get_product_usage")) == 2
-    assert "first_run_within_2d" in fact_names(result)
+    assert len(tool_results(result, "resolve_person")) == 2
+    assert "employer" in fact_names(result)
 
 
 def test_grace_rule_ends_the_run_when_the_budget_is_ignored(cfg, lead):
     small_cfg = with_limits(cfg, max_tool_calls=2, max_llm_turns=10)
-    llm = FakeLLM([turn(USAGE)])
+    llm = FakeLLM([turn(LOOKUP)])
     result = run_agent(lead, small_cfg, llm)
 
     # 2 tool turns, 1 turn told the budget is spent, 1 grace turn that doesn't submit: stop.
@@ -139,7 +140,7 @@ def test_grace_rule_ends_the_run_when_the_budget_is_ignored(cfg, lead):
 
 def test_submit_in_the_grace_turn_is_accepted(cfg, lead):
     small_cfg = with_limits(cfg, max_tool_calls=2, max_llm_turns=10)
-    llm = FakeLLM([turn(USAGE), turn(USAGE), turn(USAGE), turn(SUBMIT_INDUSTRY)])
+    llm = FakeLLM([turn(LOOKUP), turn(LOOKUP), turn(LOOKUP), turn(SUBMIT_INDUSTRY)])
     result = run_agent(lead, small_cfg, llm)
 
     assert result.status == "live"
@@ -147,7 +148,7 @@ def test_submit_in_the_grace_turn_is_accepted(cfg, lead):
 
 def test_turn_cap_stops_a_runaway_loop(cfg, lead):
     roomy_cfg = with_limits(cfg, max_tool_calls=100, max_llm_turns=3)
-    llm = FakeLLM([turn(USAGE)])
+    llm = FakeLLM([turn(LOOKUP)])
     result = run_agent(lead, roomy_cfg, llm)
 
     assert llm.chat_calls == 3
@@ -155,11 +156,11 @@ def test_turn_cap_stops_a_runaway_loop(cfg, lead):
 
 
 def test_tool_error_goes_back_to_the_agent_and_the_loop_continues(cfg, lead, monkeypatch):
-    def broken_usage(fixtures: dict[str, Any], signup_id: str) -> Any:
-        raise RuntimeError("analytics service down")
+    def broken_lookup(fixtures: dict[str, Any], email: str, full_name: str | None) -> Any:
+        raise RuntimeError("enrichment vendor down")
 
-    monkeypatch.setattr(mocks, "get_product_usage", broken_usage)
-    llm = FakeLLM([turn(USAGE), turn(SUBMIT_INDUSTRY)])
+    monkeypatch.setattr(mocks, "resolve_person", broken_lookup)
+    llm = FakeLLM([turn(LOOKUP), turn(SUBMIT_INDUSTRY)])
     result = run_agent(lead, cfg, llm)
 
     # The model saw the error as a tool result, then carried on and submitted.
@@ -226,7 +227,7 @@ def test_agent_exception_falls_back_to_a_form_only_score(cfg, lead):
 
 
 def test_knocked_out_lead_never_calls_the_llm(cfg, make_signup):
-    llm = FakeLLM([turn(USAGE)])
+    llm = FakeLLM([turn(LOOKUP)])
     result = score_signup(make_signup(who_its_for="School"), cfg, llm=llm, mock_skyvern=True)
 
     assert llm.chat_calls == 0
@@ -235,9 +236,9 @@ def test_knocked_out_lead_never_calls_the_llm(cfg, make_signup):
 
 
 def test_cache_hit_makes_no_llm_calls(cfg, lead):
-    first = run_agent(lead, cfg, FakeLLM([turn(USAGE), turn(SUBMIT_INDUSTRY)]))
+    first = run_agent(lead, cfg, FakeLLM([turn(LOOKUP), turn(SUBMIT_INDUSTRY)]))
 
-    second_llm = FakeLLM([turn(USAGE)])
+    second_llm = FakeLLM([turn(LOOKUP)])
     second = run_agent(lead, cfg, second_llm)
 
     assert second.status == "cached"
@@ -246,13 +247,13 @@ def test_cache_hit_makes_no_llm_calls(cfg, lead):
 
 
 def test_mock_tools_are_labelled_in_the_trace(cfg, lead):
-    result = run_agent(lead, cfg, FakeLLM([turn(USAGE), turn(SUBMIT_INDUSTRY)]))
+    result = run_agent(lead, cfg, FakeLLM([turn(LOOKUP), turn(SUBMIT_INDUSTRY)]))
 
     for event in result.trace:
-        if event.tool == "get_product_usage":
+        if event.tool == "resolve_person":
             assert event.mock
     for fact in result.facts:
-        if fact.source == "get_product_usage":
+        if fact.source == "resolve_person":
             assert fact.mock
 
 

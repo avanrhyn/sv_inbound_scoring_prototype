@@ -32,6 +32,7 @@ DEFAULT_LEADS_PATH = PROJECT_DIR / "data" / "demo_leads.json"
 
 # Shown next to every mocked step. Escaped so Rich prints the brackets instead of reading a style.
 MOCK_LABEL = escape("[mock]")
+FACT_STORE_LABEL = escape("[mock: fact store]")
 
 NoAgentOption = Annotated[bool, typer.Option("--no-agent", help="Score from the form only. Needs no API keys.")]
 RefreshOption = Annotated[bool, typer.Option("--refresh", help="Ignore cached agent results.")]
@@ -333,7 +334,11 @@ def print_trace_event(event: TraceEvent) -> None:
     mock = f"  [dim]{MOCK_LABEL}[/dim]" if event.mock else ""
     timing = f" [dim]({event.ms} ms)[/dim]" if event.ms is not None else ""
 
-    if event.kind == "tool_call":
+    if event.kind == "usage":
+        # Usage comes from our own fact store before the agent starts; the agent never fetches it.
+        label = f"  [dim]{FACT_STORE_LABEL}[/dim]" if event.mock else ""
+        console.print(f"[dim]· {summary}[/dim]{label}")
+    elif event.kind == "tool_call":
         console.print(f"  → {summary}{mock}")
     elif event.kind == "tool_result":
         console.print(f"  ← {summary}{timing}{mock}")

@@ -19,9 +19,9 @@ FIXTURES_PATH = Path(__file__).resolve().parents[2] / "data" / "fixtures.json"
 LOOKUP_CONFIDENCE = 1.0
 
 
-def load_fixtures(path: Path = FIXTURES_PATH) -> dict[str, Any]:
+def load_fixtures() -> dict[str, Any]:
     """Read the fixtures file that every mock reads from."""
-    return json.loads(path.read_text())
+    return json.loads(FIXTURES_PATH.read_text())
 
 
 def mock_fact(
@@ -118,24 +118,36 @@ def get_benchmarks(fixtures: dict[str, Any], industry: str | None, segment: str 
     return ToolOutput(content=content, facts=facts)
 
 
-def get_product_usage(fixtures: dict[str, Any], signup_id: str) -> ToolOutput:
-    """Product events since signup: first run, saved credentials, weekly run trend.
+def load_usage_facts(signup_id: str) -> list[Fact]:
+    """The lead's product usage facts: first run, saved credentials, weekly run trend.
 
-    DEMO: Reads data/fixtures.json["usage"][signup_id]. No entry means no usage yet.
-    PRODUCTION: Product analytics events (first successful run, credentials saved, runs per week).
+    DEMO: reads usage from data/fixtures.json, standing in for the fact store.
+    PRODUCTION: a product-event handler writes each usage event to the fact store as it happens;
+          every new usage fact triggers a rescore (scoring only, no agent). Nothing here is
+          fetched by the agent.
     """
-    usage = fixtures["usage"].get(signup_id)
-    if usage is None:
-        return ToolOutput(content={"status": "no_usage_yet"})
+    usage = load_fixtures()["usage"].get(signup_id, {})
 
     facts = []
     for field in ["first_run_within_2d", "saved_credentials", "run_volume_trend"]:
         value = usage.get(field)
         # null means "not known yet", which isn't a fact.
         if value is not None:
-            facts.append(mock_fact(field, value, f"product events for {signup_id}", "get_product_usage"))
+            facts.append(mock_fact(field, value, usage_evidence(field, value), "product_events"))
+    return facts
 
-    return ToolOutput(content={"status": "ok", **usage}, facts=facts)
+
+def usage_evidence(field: str, value: Any) -> str:
+    """A plain-English line for one usage event, e.g. "product event: first run succeeded within 2 days"."""
+    if field == "first_run_within_2d":
+        if value:
+            return "product event: first run succeeded within 2 days"
+        return "product event: no successful run within 2 days"
+    if field == "saved_credentials":
+        if value:
+            return "product event: login credentials saved"
+        return "product event: no login credentials saved"
+    return f"product event: weekly run volume is {value}"
 
 
 def find_similar_signups(fixtures: dict[str, Any], signup: Signup, personal_email_domains: list[str]) -> ToolOutput:

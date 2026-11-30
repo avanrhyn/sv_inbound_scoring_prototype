@@ -1,6 +1,6 @@
 """score_signup(): the one function everyone calls (the CLI today, a webhook worker in production).
 
-    knockout → enrichment agent (facts) → score → route → shadow verdict → brief
+    usage facts → knockout → enrichment agent (facts) → score → route → shadow verdict → brief
 
 The agent step is wrapped so any failure falls back to a form-only score with a flag.
 A lead is never dropped or delayed because enrichment broke.
@@ -12,7 +12,8 @@ from lead_scoring import brief, scoring
 from lead_scoring.agent import cache, runner
 from lead_scoring.agent.llm import LLM, AnthropicLLM
 from lead_scoring.config import ScoringConfig
-from lead_scoring.models import AgentVerdict, EnrichmentResult, OnEvent, ScoreResult, Signup, TraceEvent
+from lead_scoring.enrichment import mocks
+from lead_scoring.models import AgentVerdict, EnrichmentResult, Fact, OnEvent, ScoreResult, Signup, TraceEvent
 from lead_scoring.verdict import agent_verdict
 
 
@@ -31,35 +32,57 @@ def score_signup(
     It's the single entry point, so the CLI, the tests and a production webhook all run the same code.
     `llm` is only passed by tests (a scripted fake); normally the real Claude client is created when needed.
     """
+    # Usage is our own first-party data, read fresh from the fact store on every run (never from the
+    # agent cache). So a new usage event rescores the lead without calling the agent.
+    usage_facts = mocks.load_usage_facts(signup.id)
+    usage_event = usage_trace_event(usage_facts)
+    if on_event is not None:
+        on_event(usage_event)
+
     # Knocked-out leads go straight to self-serve. Skip the agent and the verdict so we don't spend money on them.
     if scoring.knockout(signup, cfg) is not None:
-        return scoring.score(signup, [], cfg)
+        return scoring.score(signup, usage_facts, cfg)
 
-    # Form-only scoring (--no-agent): no agent and no shadow verdict.
+    # Form-only scoring (--no-agent): no agent and no shadow verdict, but usage still counts (it's free).
     if not use_agent:
-        return with_brief(scoring.score(signup, [], cfg), signup)
+        return with_brief(scoring.score(signup, usage_facts, cfg), signup)
 
     # The agent works only on the signals the form left unknown. There are always some, because
-    # industry, spend and product usage can only come from the agent.
+    # industry and spend can only come from the agent.
     gaps = scoring.gaps(scoring.form_signals(signup, cfg))
     enrichment = run_agent_safely(
         signup, gaps, cfg, llm=llm, refresh=refresh, mock_skyvern=mock_skyvern, on_event=on_event
     )
 
-    result = scoring.score(signup, enrichment.facts, cfg)
+    # Agent facts (cached or live) plus usage facts. Usage goes last, so the freshest data wins.
+    facts = enrichment.facts + usage_facts
+    result = scoring.score(signup, facts, cfg)
     result = result.model_copy(
         update={
             "enrichment": enrichment.status,
-            "trace": enrichment.trace,
+            "trace": [usage_event] + enrichment.trace,
             "flags": result.flags + enrichment_flags(enrichment),
         }
     )
 
     # Shadow verdict: Claude's own routing call, recorded next to the rules' route but never used to route.
-    verdict = shadow_verdict_safely(signup, enrichment, cfg, llm=llm, mock_skyvern=mock_skyvern)
+    verdict = shadow_verdict_safely(signup, enrichment, facts, cfg, llm=llm, mock_skyvern=mock_skyvern)
     result = with_verdict(result, verdict)
 
     return with_brief(result, signup)
+
+
+def usage_trace_event(usage_facts: list[Fact]) -> TraceEvent:
+    """One trace line listing the lead's usage facts, shown before the agent starts."""
+    if not usage_facts:
+        summary = "usage facts: none yet"
+    else:
+        parts = []
+        for fact in usage_facts:
+            parts.append(f"{fact.name}={fact.value}")
+        summary = "usage facts: " + ", ".join(parts)
+    # In the demo the fact store is a fixture file, so the line is labelled as mock data.
+    return TraceEvent(kind="usage", summary=summary, mock=True)
 
 
 def run_agent_safely(
@@ -109,6 +132,7 @@ def enrichment_flags(enrichment: EnrichmentResult) -> list[str]:
 def shadow_verdict_safely(
     signup: Signup,
     enrichment: EnrichmentResult,
+    facts: list[Fact],
     cfg: ScoringConfig,
     *,
     llm: LLM | None,
@@ -116,8 +140,9 @@ def shadow_verdict_safely(
 ) -> AgentVerdict | None:
     """Claude's own routing call, reused from the cache when there is one.
 
-    A new verdict is saved next to the lead's facts (when the agent run was cached), so reruns and
-    config changes cost nothing. Returns None if anything goes wrong: the verdict must never break scoring.
+    A new verdict sees all the facts (agent and usage) and is saved next to the lead's agent facts
+    (when the agent run was cached), so reruns, config changes and usage-only rescores cost nothing.
+    Returns None if anything goes wrong: the verdict must never break scoring.
     """
     # A cached agent run carries its verdict. A fresh run (or --refresh) has none yet, so ask for one.
     if enrichment.agent_verdict is not None:
@@ -126,7 +151,7 @@ def shadow_verdict_safely(
     try:
         if llm is None:
             llm = AnthropicLLM(cfg)
-        verdict = agent_verdict(signup, enrichment.facts, cfg, llm)
+        verdict = agent_verdict(signup, facts, cfg, llm)
         cache.save_verdict(signup, cfg, mock_skyvern, verdict)
         return verdict
     except Exception:  # noqa: BLE001 -- a failed verdict is shown as a flag, never raised

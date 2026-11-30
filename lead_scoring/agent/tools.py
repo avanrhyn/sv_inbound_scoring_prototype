@@ -24,7 +24,7 @@ from lead_scoring.models import Fact, Signup, ToolOutput, UseCaseSegment, WhyNow
 SUBMITTABLE_FACTS = ["industry", "employee_range", "websites_estimate", "company_description", "company_name"]
 
 # Tools that read fixtures instead of calling a real service. Their trace events are marked [mock].
-MOCK_TOOLS = ["resolve_person", "find_company_website", "get_benchmarks", "get_product_usage", "find_similar_signups"]
+MOCK_TOOLS = ["resolve_person", "find_company_website", "get_benchmarks", "find_similar_signups"]
 
 TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
@@ -83,11 +83,6 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "segment": {"type": "string", "enum": list(get_args(UseCaseSegment))},
             },
         },
-    },
-    {
-        "name": "get_product_usage",
-        "description": "Product events for this signup: first successful run, saved credentials, run trend.",
-        "input_schema": {"type": "object", "properties": {}},
     },
     {
         "name": "find_similar_signups",
@@ -168,9 +163,7 @@ def run_tool(call: ToolCall, ctx: ToolContext) -> ToolOutput:
     if call.name == "get_benchmarks":
         return mocks.get_benchmarks(ctx.fixtures, args.get("industry"), args.get("segment"))
 
-    # These two always look at the lead being researched, so the agent can't query other leads.
-    if call.name == "get_product_usage":
-        return mocks.get_product_usage(ctx.fixtures, ctx.signup.id)
+    # Always looks at the lead being researched, so the agent can't query other leads.
     if call.name == "find_similar_signups":
         return mocks.find_similar_signups(ctx.fixtures, ctx.signup, ctx.cfg.personal_email_domains)
 
