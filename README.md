@@ -77,11 +77,25 @@ The five demo leads each test one design decision:
 
 ## Results
 
-<!-- TODO(Anton): paste the `run --compare --replay` table here, or a screenshot -->
+From the recorded run (`python cli.py run data/demo_leads.json --compare --replay`):
 
-<!-- TODO(Anton): one shadow-verdict disagreement, with Claude's reasoning -->
+| Lead | Form only | With agent | Shadow verdict |
+|---|---|---|---|
+| lead_1 Healthcare RCM | AE, 8.33 | AE, 8.40 | AE (0.90) |
+| lead_2 Gmail, ~40 supplier portals | Self-serve, 6.50 | **AE, 7.25** | AE (0.82) |
+| lead_3 Enterprise, UI testing | Self-serve, 4.50 | Self-serve, 3.33 | Self-serve (0.72) |
+| lead_4 Student | Self-serve (knocked out) | Same, agent not called | – |
+| lead_5 Unresolvable domain | AE, 7.50 | AE, 7.17, `site_unavailable` | AE (0.80) |
 
-<!-- TODO(Anton): measured latency and cost per enriched lead -->
+**What the agent changed.** It found the hidden gem: lead_2 signed up with a Gmail address and a vague use case, so the form alone sent it to self-serve. The agent resolved the person, read the company's site with Skyvern, and classified the use case as invoice retrieval, which moved it to an AE. It also caught a false positive: lead_3 looked like a strong fit on the form alone (fit 3.0, because the vague use case was skipped), and once the agent classified it as QA testing, fit dropped to 1.33.
+
+**Where rules and Claude disagree.** By default they agree on all four enriched leads. Turn on the strategic logo switch and they split on lead_3: the rules send it to an AE as a land-and-expand exception, while Claude's shadow verdict still says self-serve:
+
+> "The demo request and Atlassian's strategic value are real, but this is a tool comparison from one engineer with no successful run yet, so it doesn't justify scarce AE time."
+
+That's the point of running both: the disagreement is the conversation to have, and outcomes would settle it.
+
+**Latency.** The form-only score is instant. Enrichment took about 4–5 minutes per lead in the recorded run, almost all of it the Skyvern read (3.5–4.7 minutes). lead_5 failed fast (about 9 seconds) because its site doesn't resolve. That's why production writes the form-only score first and rescores after enrichment.
 
 ## Design decisions
 
