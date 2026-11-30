@@ -1,0 +1,145 @@
+{
+  "_readme": "Mock data for the demo. People are fictional contacts at real companies; nothing contacts them. The 'skyvern' entries are seeded from the public websites and should be overwritten with the real output of the first successful live run, so --mock-skyvern replays real Skyvern data.",
+  "people": {
+    "sam.okafor.ops@gmail.com": {
+      "employer": "Feeser's Food Distributors",
+      "title": "Head of Operations",
+      "website": "https://feesers.com",
+      "confidence": 0.85
+    }
+  },
+  "companies": {
+    "feeser's food distributors": "https://feesers.com"
+  },
+  "benchmarks": {
+    "by_industry": {
+      "Hospitals and Health Care": 1100,
+      "Insurance": 950,
+      "Financial Services": 800,
+      "Accounting": 700,
+      "Transportation, Logistics, Supply Chain and Storage": 900,
+      "Wholesale": 650,
+      "Software Development": 150,
+      "Food and Beverage Services": 400
+    },
+    "by_segment": {
+      "healthcare_portals": 900,
+      "documents": 700,
+      "government_forms": 600,
+      "web_forms": 300,
+      "hr_onboarding": 250,
+      "job_applications": 40,
+      "qa_testing": 60
+    }
+  },
+  "usage": {
+    "lead_1": {
+      "first_run_within_2d": true,
+      "saved_credentials": true,
+      "run_volume_trend": null
+    },
+    "lead_2": {
+      "first_run_within_2d": true,
+      "saved_credentials": null,
+      "run_volume_trend": null
+    },
+    "lead_3": {
+      "first_run_within_2d": false,
+      "saved_credentials": null,
+      "run_volume_trend": null
+    }
+  },
+  "recent_signups": [
+    {
+      "id": "recent_041",
+      "email": "a.patel@atlassian.com",
+      "role": "Engineer or developer",
+      "use_cases": [
+        "Something else"
+      ],
+      "planned_runs_per_week": "Fewer than 10 a week",
+      "signup_week": "2026-11-23"
+    }
+  ],
+  "skyvern": {
+    "agshealth.com": {
+      "status": "completed",
+      "company_name": "AGS Health",
+      "what_they_do": "End-to-end revenue cycle management services and an AI platform for hospitals, health systems and physicians",
+      "industry": "Hospitals and Health Care",
+      "employee_range_hint": null,
+      "portals_or_vendors_mentioned": [
+        "insurance payers (eligibility verification, prior authorization, claims)",
+        "EDI enrollment",
+        "payment posting"
+      ],
+      "evidence_urls": [
+        "https://www.agshealth.com/"
+      ],
+      "recording_url": null
+    },
+    "feesers.com": {
+      "status": "completed",
+      "company_name": "Feeser’s Food Distributors",
+      "what_they_do": "Feeser’s supplies wholesale food, food-service supplies, and equipment to restaurants and other food-service facilities across the Mid-Atlantic.",
+      "industry": "Food and Beverage Services",
+      "employee_range_hint": null,
+      "portals_or_vendors_mentioned": [
+        "General Mills",
+        "Hormel Foodservice",
+        "Tyson Foodservice",
+        "Unilever Food Solutions",
+        "Esposito's Meats",
+        "Ala Henri",
+        "AAK",
+        "Ajinomoto Foodservice",
+        "American Foods Group",
+        "Athenos",
+        "BAF Foodservice",
+        "Bell & Evans",
+        "Berry Global",
+        "Brakebush",
+        "Brighton Farms",
+        "Campbell's Foodservice",
+        "Cargill",
+        "Chobani Foodservice",
+        "Companions",
+        "Conagra Foodservice",
+        "Copper Creek",
+        "Cortona",
+        "Daisy Brand",
+        "8th Avenue Pasta",
+        "Dart Container",
+        "Del Monte Foodservice",
+        "Dole Foodservice",
+        "DFI Foods",
+        "Frank's RedHot",
+        "PepsiCo Foodservice",
+        "Cut+Dry online ordering"
+      ],
+      "answers_to_questions": [
+        "Feeser’s is a broadline wholesale food-service distributor supplying food, supplies, and equipment to restaurants, schools, healthcare facilities, and other food-service organizations; the industry is foodservice/wholesale food distribution.",
+        "No employee count or team-size figure is stated on the pages reviewed.",
+        "The site mentions national and regional manufacturer/vendor partners, including General Mills, Hormel Foodservice, Tyson Foodservice, Unilever Food Solutions, Esposito's Meats, Ala Henri, AAK, Ajinomoto Foodservice, American Foods Group, Athenos, BAF Foodservice, Bell & Evans, Berry Global, Brakebush, Brighton Farms, Campbell's Foodservice, Cargill, Chobani Foodservice, Companions, Conagra Foodservice, Copper Creek, Cortona, Daisy Brand, 8th Avenue Pasta, Dart Container, Del Monte Foodservice, Dole Foodservice, DFI Foods, Frank's RedHot, and PepsiCo Foodservice. It also links to Cut+Dry for online ordering."
+      ],
+      "evidence_urls": [
+        "https://www.feesers.com/",
+        "https://www.feesers.com/why-feesers/about-us/",
+        "https://www.feesers.com/why-feesers/our-brands/"
+      ],
+      "recording_url": null
+    },
+    "atlassian.com": {
+      "status": "completed",
+      "company_name": "Atlassian",
+      "what_they_do": "Team collaboration and productivity software such as Jira and Confluence",
+      "industry": "Software Development",
+      "employee_range_hint": "10,000+",
+      "portals_or_vendors_mentioned": [],
+      "evidence_urls": [
+        "https://www.atlassian.com/"
+      ],
+      "recording_url": null
+    }
+  }
+}

@@ -1,0 +1,90 @@
+version: "0.1"
+
+knockout:
+  who_its_for: [School, Research]
+
+personal_email_domains: [gmail.com, googlemail.com, yahoo.com, outlook.com, hotmail.com,
+                         icloud.com, me.com, aol.com, proton.me, protonmail.com, live.com]
+
+decision_roles: [Founder, Executive, IT or automation, Operations, Engineer or developer]
+
+# Champion: is there someone here who can buy? Work email + decision role is strongest.
+champion_scores:
+  work_email_decision_role: 3
+  work_email_other_role: 2
+  personal_email_decision_role_with_employer: 2   # the agent tied them to a company
+  personal_email_decision_role: 1
+  personal_email_other_role_with_employer: 1
+  personal_email_other_role: 0
+
+fact_confidence_min: 0.6
+
+minimums: {fit: 1.5, need: 1.5, readiness: 1.0}
+
+# Land-and-expand rule. Very large companies are hard to get into, so a small
+# first team can be worth an AE's time even with a weak use case.
+# Off by default: backtest before enabling.
+strategic_logo:
+  enabled: false
+  min_employees: 5000
+
+# Form checkbox → segment
+form_use_case_to_segment:
+  Download documents: documents
+  Healthcare portals: healthcare_portals
+  Interact with government forms: government_forms
+  Fill out web forms: web_forms
+  Onboard or offboard employees: hr_onboarding
+  Apply to jobs: job_applications
+  # "Something else" has no segment
+
+segment_scores:
+  documents: 3
+  healthcare_portals: 3
+  government_forms: 3
+  web_forms: 2
+  hr_onboarding: 2
+  job_applications: 1
+  scraping: 0          # rarely fits — scored 0 but NOT knocked out
+  qa_testing: 0
+  carrier_quotes: 0
+  unclear: null
+
+industries:
+  top: ["Hospitals and Health Care", "Insurance", "Financial Services", "Accounting",
+        "Transportation, Logistics, Supply Chain and Storage"]
+  adjacent: ["Banking", "Law Practice", "Real Estate", "Staffing and Recruiting",
+             "Government Administration"]
+  poor_fit: ["Higher Education", "Primary and Secondary Education"]
+
+industry_scores: {top: 3, adjacent: 2, other: 1, poor_fit: 0}   # "other" = found, but on no list
+
+runs_scores: {"Fewer than 10 a week": 0, "10 to 100 a week": 1, "100 to 1,000 a week": 2,
+              "More than 1,000 a week": 3, "Not sure yet": null}
+
+websites_scores: {"1": 0, "2-5": 1, "6-20": 2, "20+": 3}
+websites_estimate_thresholds: [[1, 0], [2, 1], [6, 2], [20, 3]]   # [min_inclusive, score]
+
+workflow_scores: {manual_team: 3, scripts_or_rpa: 2, other_tool: 2, nothing_yet: 1}
+
+spend_thresholds_usd: [[0, 0], [100, 1], [500, 2], [1000, 3]]     # monthly, [min_inclusive, score]
+
+readiness:
+  demo_requested: {true: 3, false: skip}
+  webinar_signup: {true: 2, false: skip}
+  why_now_stage: {deadline: 3, evaluating: 2, exploring: 1, curious: 0, unclear: null}
+  first_run_within_2d: {true: 3, false: 0}
+  saved_credentials: {true: 3, false: skip}
+  run_volume_trend: {rising: 3, flat: 1, falling: 0}
+
+agent:
+  model: "claude-sonnet-5-5"    # Claude model for the agent loop and classify_text
+  max_tool_calls: 8             # caps actions (and Skyvern cost)
+  max_llm_turns: 10             # caps LLM round trips (token cost, runaway loops)
+  max_skyvern_tasks: 2
+  timeout_seconds: 420          # whole-agent wall clock; a real Skyvern read of feesers.com took 3m22s
+  llm_timeout_seconds: 60       # per LLM request
+  skyvern_task_timeout_seconds: 300   # capped at the agent's time left; on timeout the task is cancelled
+  skyvern_poll_seconds: 5       # how often to check on a running Skyvern task
+  skyvern_max_steps: 10
+  prompt_version: "v4"          # part of the cache key; v2: classify_text definitions, v3: benchmarks after browsing, v4: employee_range
