@@ -178,6 +178,21 @@ The same `score_signup()` runs in production; only the caller and the storage ch
 6. Every fact is stored in a shared fact store (one row per fact, with evidence and fetched_at). Company facts are keyed by domain, so colleagues share them. The local cache stands in for this.
 7. Monitoring: cost per lead, enrichment failure rate, agent latency, route mix, AE acceptance rate.
 
+## Code tour
+
+Start at `lead_scoring/pipeline.py` (`score_signup()`), the whole flow in one function. Then:
+- `scoring.py`: the deterministic core (knockout, facts → signals, minimums, route). Pure functions, most of the tests.
+- `agent/runner.py`: the bounded agent loop (limits, grace rule, fallback). `agent/tools.py` lists what it can call.
+- `enrichment/mocks.py`: every mock, each with a DEMO / PRODUCTION docstring.
+- `verdict.py`: the shadow verdict.
+
+## Limitations
+
+- Weights, minimums and benchmark spend figures are placeholders, not tuned on real data.
+- Several inputs assume form fields the real signup form may not have (number of websites, current workflow, why now).
+- Lookups (person, company, benchmarks, CRM, usage) are mocked; only Skyvern and Claude run live.
+- Five demo leads show the system works, not that the scores are accurate. That needs a backtest on day-one data.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
