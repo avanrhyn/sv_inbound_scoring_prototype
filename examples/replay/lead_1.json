@@ -1,0 +1,327 @@
+{
+  "facts": [
+    {
+      "name": "why_now_stage",
+      "value": "deadline",
+      "evidence": "States a concrete active need (manual remittance pulling) and a target of being live before Q1, which is a time-bound goal forcing action soon.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.82,
+      "mock": false
+    },
+    {
+      "name": "use_case_segment",
+      "value": "unclear",
+      "evidence": "The answer lists two different categories (healthcare portals and downloading documents), so no single category is clearly indicated; it could be either.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.4,
+      "mock": false
+    },
+    {
+      "name": "website",
+      "value": "https://agshealth.com",
+      "evidence": "company lookup for 'agshealth.com'",
+      "source": "find_company_website",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "spend_same_industry_usd",
+      "value": 1100,
+      "evidence": "average spend of Hospitals and Health Care customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "spend_same_use_case_usd",
+      "value": 900,
+      "evidence": "average spend of healthcare_portals customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "industry",
+      "value": "Hospitals and Health Care",
+      "evidence": "Site describes healthcare revenue cycle management services (billing, coding, analytics) for healthcare organizations.",
+      "source": "agent",
+      "source_url": "https://agshealth.com/",
+      "confidence": 0.8,
+      "mock": false
+    },
+    {
+      "name": "employee_range",
+      "value": "more than 15,000 skilled RCM professionals worldwide",
+      "evidence": "Company page: 'more than 15,000 skilled RCM professionals worldwide'",
+      "source": "agent",
+      "source_url": "https://www.agshealth.com/company/",
+      "confidence": 0.85,
+      "mock": false
+    },
+    {
+      "name": "company_description",
+      "value": "AGS Health provides technology-enabled healthcare revenue cycle management services, including billing, coding, analytics and automation, to healthcare organizations and providers.",
+      "evidence": "Homepage and RCM solutions pages.",
+      "source": "agent",
+      "source_url": "https://agshealth.com/",
+      "confidence": 0.9,
+      "mock": false
+    },
+    {
+      "name": "company_name",
+      "value": "AGS Health",
+      "evidence": "Company website",
+      "source": "agent",
+      "source_url": "https://agshealth.com/",
+      "confidence": 0.95,
+      "mock": false
+    }
+  ],
+  "trace": [
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 1: calls classify_text, classify_text, find_similar_signups, find_company_website",
+      "mock": false,
+      "ms": 2007,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='Our team of 6 spends every Monday pulling remittances from payer portals. We want this live before Q1.', field='why_now_stage')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "Our team of 6 spends every Monday pulling remittances from payer portals. We want this live before Q1.",
+        "field": "why_now_stage"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "why_now_stage=deadline",
+      "mock": false,
+      "ms": 1482,
+      "data": {
+        "status": "ok",
+        "value": "deadline",
+        "reason": "States a concrete active need (manual remittance pulling) and a target of being live before Q1, which is a time-bound goal forcing action soon.",
+        "confidence": 0.82
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='Healthcare portals, Download documents', field='use_case_segment')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "Healthcare portals, Download documents",
+        "field": "use_case_segment"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "use_case_segment=unclear",
+      "mock": false,
+      "ms": 1244,
+      "data": {
+        "status": "ok",
+        "value": "unclear",
+        "reason": "The answer lists two different categories (healthcare portals and downloading documents), so no single category is clearly indicated; it could be either.",
+        "confidence": 0.4
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_similar_signups",
+      "summary": "find_similar_signups()",
+      "mock": true,
+      "ms": null,
+      "data": {}
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_similar_signups",
+      "summary": "no_match",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "no_match"
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_company_website",
+      "summary": "find_company_website(name_or_domain='agshealth.com')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "name_or_domain": "agshealth.com"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_company_website",
+      "summary": "website=https://agshealth.com",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "found",
+        "website": "https://agshealth.com"
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 2: calls browse_company_site",
+      "mock": false,
+      "ms": 1202,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "browse_company_site",
+      "summary": "browse_company_site(url='https://agshealth.com', questions=['What does the company do?', 'What industry?', 'Team size / employee count?', 'Which payers, portal\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "url": "https://agshealth.com",
+        "questions": [
+          "What does the company do?",
+          "What industry?",
+          "Team size / employee count?",
+          "Which payers, portals, carriers or suppliers are mentioned?"
+        ]
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "browse_company_site",
+      "summary": "completed: AGS Health (Hospitals and Health Care)",
+      "mock": false,
+      "ms": 262385,
+      "data": {
+        "status": "completed",
+        "company_name": "AGS Health",
+        "what_they_do": "AGS Health sells technology-enabled healthcare revenue cycle management services and solutions\u2014including billing, coding, analytics, and automation\u2014to healthcare organizations and providers.",
+        "industry": "Hospitals and Health Care",
+        "employee_range_hint": "more than 15,000 skilled RCM professionals worldwide",
+        "portals_or_vendors_mentioned": [],
+        "answers_to_questions": [
+          "AGS Health provides outsourced and technology-enabled revenue cycle management, including healthcare billing, coding, analytics, and AI-enabled workflow automation, for healthcare organizations.",
+          "Hospitals and Health Care (healthcare revenue cycle management).",
+          "More than 15,000 skilled RCM professionals worldwide (stated for 2025).",
+          "No external payers, portals, carriers, or suppliers are named on the reviewed pages."
+        ],
+        "evidence_urls": [
+          "https://agshealth.com/",
+          "https://www.agshealth.com/company/",
+          "https://www.agshealth.com/rcm-solutions/",
+          "https://www.agshealth.com/services/",
+          "https://www.agshealth.com/ai-platform/"
+        ],
+        "run_id": null,
+        "recording_url": null
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 3: calls get_benchmarks",
+      "mock": false,
+      "ms": 1247,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "get_benchmarks",
+      "summary": "get_benchmarks(industry='Hospitals and Health Care', segment='healthcare_portals')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "industry": "Hospitals and Health Care",
+        "segment": "healthcare_portals"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "get_benchmarks",
+      "summary": "spend_same_industry_usd=1100, spend_same_use_case_usd=900",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "ok",
+        "avg_monthly_spend_same_industry_usd": 1100,
+        "avg_monthly_spend_same_use_case_usd": 900
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 4: calls submit_facts",
+      "mock": false,
+      "ms": 3568,
+      "data": null
+    },
+    {
+      "kind": "facts",
+      "tool": null,
+      "summary": "agent submitted 4 fact(s): industry=Hospitals and Health Care, employee_range=more than 15,000 skilled RCM professionals worldwide, company_description=AGS Hea\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "facts": [
+          {
+            "name": "industry",
+            "value": "Hospitals and Health Care",
+            "evidence": "Site describes healthcare revenue cycle management services (billing, coding, analytics) for healthcare organizations.",
+            "source_url": "https://agshealth.com/",
+            "confidence": 0.8
+          },
+          {
+            "name": "employee_range",
+            "value": "more than 15,000 skilled RCM professionals worldwide",
+            "evidence": "Company page: 'more than 15,000 skilled RCM professionals worldwide'",
+            "source_url": "https://www.agshealth.com/company/",
+            "confidence": 0.85
+          },
+          {
+            "name": "company_description",
+            "value": "AGS Health provides technology-enabled healthcare revenue cycle management services, including billing, coding, analytics and automation, to healthcare organizations and providers.",
+            "evidence": "Homepage and RCM solutions pages.",
+            "source_url": "https://agshealth.com/",
+            "confidence": 0.9
+          },
+          {
+            "name": "company_name",
+            "value": "AGS Health",
+            "evidence": "Company website",
+            "source_url": "https://agshealth.com/",
+            "confidence": 0.95
+          }
+        ],
+        "notes": "No payers/portals named on site, so websites_estimate omitted. No duplicate signup found. Form use cases span healthcare_portals and documents; the classifier returned unclear for the combined text, so the benchmark used the healthcare_portals segment from the form."
+      }
+    }
+  ],
+  "status": "live",
+  "site_unavailable": false,
+  "agent_verdict": {
+    "route": "ae",
+    "confidence": 0.93,
+    "reasoning": "AGS Health is a large RCM company, and the team is manually pulling remittances from 6-20 payer portals at 100-1,000 runs a week with a demo request and a pre-Q1 deadline. Early product usage (successful first run, saved credentials) and the strategic value of landing a large RCM player make this a strong AE lead.",
+    "key_factors": [
+      "Payer portal remittances: core fit",
+      "Demo requested, pre-Q1 deadline",
+      "Large RCM org, early usage"
+    ]
+  }
+}

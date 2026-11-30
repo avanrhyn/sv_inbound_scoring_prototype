@@ -1,0 +1,199 @@
+{
+  "facts": [
+    {
+      "name": "use_case_segment",
+      "value": "web_forms",
+      "evidence": "Onboarding vendors across many supplier portals means entering data into forms on other companies' web apps; it is not employee HR onboarding, so hr_onboarding doesn't fit.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.72,
+      "mock": false
+    },
+    {
+      "name": "website",
+      "value": "https://harborline-logistics.invalid",
+      "evidence": "company lookup for 'harborline-logistics.invalid'",
+      "source": "find_company_website",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "spend_same_use_case_usd",
+      "value": 300,
+      "evidence": "average spend of web_forms customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    }
+  ],
+  "trace": [
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 1: calls classify_text, find_similar_signups, find_company_website",
+      "mock": false,
+      "ms": 2246,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='onboard new vendors across 30+ supplier portals', field='use_case_segment')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "onboard new vendors across 30+ supplier portals",
+        "field": "use_case_segment"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "use_case_segment=web_forms",
+      "mock": false,
+      "ms": 1533,
+      "data": {
+        "status": "ok",
+        "value": "web_forms",
+        "reason": "Onboarding vendors across many supplier portals means entering data into forms on other companies' web apps; it is not employee HR onboarding, so hr_onboarding doesn't fit.",
+        "confidence": 0.72
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_similar_signups",
+      "summary": "find_similar_signups()",
+      "mock": true,
+      "ms": null,
+      "data": {}
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_similar_signups",
+      "summary": "no_match",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "no_match"
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_company_website",
+      "summary": "find_company_website(name_or_domain='harborline-logistics.invalid')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "name_or_domain": "harborline-logistics.invalid"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_company_website",
+      "summary": "website=https://harborline-logistics.invalid",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "found",
+        "website": "https://harborline-logistics.invalid"
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 2: calls browse_company_site",
+      "mock": false,
+      "ms": 1129,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "browse_company_site",
+      "summary": "browse_company_site(url='https://harborline-logistics.invalid', questions=['What does the company do?', 'Industry?', 'Team size / employee count?', 'Which port\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "url": "https://harborline-logistics.invalid",
+        "questions": [
+          "What does the company do?",
+          "Industry?",
+          "Team size / employee count?",
+          "Which portals, suppliers, carriers or payers are mentioned?"
+        ]
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "browse_company_site",
+      "summary": "unavailable: BadRequestError: headers: {'date': 'Mon, 30 Nov 2026 19:32:53 GMT', 'content-type': 'application/json', 'content-length': '44', 'connection': 'kee\u2026",
+      "mock": false,
+      "ms": 307,
+      "data": {
+        "status": "unavailable",
+        "reason": "BadRequestError: headers: {'date': 'Mon, 30 Nov 2026 19:32:53 GMT', 'content-type': 'application/json', 'content-length': '44', 'connection': 'keep-alive', 'set-cookie': 'AWSALB=1Ci1GGoZg2DLM/lfrx5x/htu/D5nHgM2UeiFrwPYIH9rKDfR6a4e3wyo3bkQny/YZnDdje0KSR2X5Yty1K04jRumfCz6T7x+5HVyaqTTiSnCHdfTT17e2vDWdV7C; Expires=Mon, 07 Dec 2026 19:32:53 GMT; Path=/, AWSALBCORS=1Ci1GGoZg2DLM/lfrx5x/htu/D5nHgM2UeiFrwPYIH9rKDfR6a4e3wyo3bkQny/YZnDdje0KSR2X5Yty1K04jRumfCz6T7x+5HVyaqTTiSnCHdfTT17e2vDWdV7C; Expires=Mon, 07 Dec 2026 19:32:53 GMT; Path=/; SameSite=None; Secure', 'server': 'uvicorn', 'ratelimit-policy': '\"submit-run\";q=50;w=60', 'x-frame-options': 'DENY', 'content-security-policy': \"frame-ancestors 'none'\", 'x-content-type-options': 'nosniff', 'strict-transport-security': 'max-age=63072000'}, status_code: 400, body: {'detail': 'Invalid url: unresolvable host.'}"
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 3: calls get_benchmarks",
+      "mock": false,
+      "ms": 1435,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "get_benchmarks",
+      "summary": "get_benchmarks(segment='web_forms')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "segment": "web_forms"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "get_benchmarks",
+      "summary": "spend_same_use_case_usd=300",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "ok",
+        "avg_monthly_spend_same_use_case_usd": 300
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 4: calls submit_facts",
+      "mock": false,
+      "ms": 2039,
+      "data": null
+    },
+    {
+      "kind": "facts",
+      "tool": null,
+      "summary": "agent submitted 0 fact(s): ",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "facts": [],
+        "notes": "Website unreadable (domain .invalid, unresolvable host), so industry, employee range and company description are unknown; no industry-based benchmark was run. Form text classified as web_forms (0.72). Form states 30+ supplier portals, which is self-reported only, so I did not submit it as a web-derived websites_estimate. No duplicate signup found. Same-use-case benchmark (web_forms): $300/month average. No why_now text was provided, so why_now_stage is not determined."
+      }
+    }
+  ],
+  "status": "live",
+  "site_unavailable": true,
+  "agent_verdict": {
+    "route": "ae",
+    "confidence": 0.8,
+    "reasoning": "Vendor onboarding across 30+ supplier portals is a strong fit for multi-portal form automation, with meaningful volume (100\u20131,000 runs/week), an existing scripts/RPA workflow to replace, and an explicit demo request from a founder. Company size and legitimacy couldn't be verified (the website lookup returned only an unresolvable .invalid domain), and average spend for this segment is modest, but the fit, volume and intent justify AE time.",
+    "key_factors": [
+      "Multi-portal vendor onboarding fit",
+      "Demo requested, 100-1,000 runs/week",
+      "Company unverified, modest avg spend"
+    ]
+  }
+}

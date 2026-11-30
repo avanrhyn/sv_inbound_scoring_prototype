@@ -1,0 +1,353 @@
+{
+  "facts": [
+    {
+      "name": "use_case_segment",
+      "value": "qa_testing",
+      "evidence": "The user explicitly describes UI regression testing of their own web app, which matches the QA testing category.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.98,
+      "mock": false
+    },
+    {
+      "name": "why_now_stage",
+      "value": "evaluating",
+      "evidence": "User says they are actively comparing a few testing tools this quarter, which indicates an active evaluation with a loose timeframe but no hard deadline.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.8,
+      "mock": false
+    },
+    {
+      "name": "duplicate_of",
+      "value": "recent_041",
+      "evidence": "same email domain as recent_041 (atlassian.com)",
+      "source": "find_similar_signups",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "website",
+      "value": "https://atlassian.com",
+      "evidence": "company lookup for 'atlassian.com'",
+      "source": "find_company_website",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "spend_same_industry_usd",
+      "value": 150,
+      "evidence": "average spend of Software Development customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "spend_same_use_case_usd",
+      "value": 60,
+      "evidence": "average spend of qa_testing customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "industry",
+      "value": "Software Development",
+      "evidence": "Atlassian sells collaboration, project and knowledge management, software development, and service management software.",
+      "source": "agent",
+      "source_url": "https://www.atlassian.com/",
+      "confidence": 0.9,
+      "mock": false
+    },
+    {
+      "name": "employee_range",
+      "value": "12,000+ Atlassians",
+      "evidence": "Company page states \"12,000+ Atlassians.\"",
+      "source": "agent",
+      "source_url": "https://www.atlassian.com/company",
+      "confidence": 0.85,
+      "mock": false
+    },
+    {
+      "name": "company_description",
+      "value": "Atlassian sells collaboration, project and knowledge management, software development, and service management software to teams and organizations.",
+      "evidence": "Homepage and software pages describe these product lines.",
+      "source": "agent",
+      "source_url": "https://www.atlassian.com/software",
+      "confidence": 0.9,
+      "mock": false
+    },
+    {
+      "name": "company_name",
+      "value": "Atlassian",
+      "evidence": "Company name on atlassian.com",
+      "source": "agent",
+      "source_url": "https://www.atlassian.com/",
+      "confidence": 0.95,
+      "mock": false
+    },
+    {
+      "name": "websites_estimate",
+      "value": 2,
+      "evidence": "Homepage explicitly mentions Slack and GitHub as external work tools; no payers, suppliers or government systems identified.",
+      "source": "agent",
+      "source_url": "https://www.atlassian.com/",
+      "confidence": 0.4,
+      "mock": false
+    }
+  ],
+  "trace": [
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 1: calls classify_text, classify_text, find_similar_signups, find_company_website",
+      "mock": false,
+      "ms": 1708,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='UI regression testing for our web app', field='use_case_segment')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "UI regression testing for our web app",
+        "field": "use_case_segment"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "use_case_segment=qa_testing",
+      "mock": false,
+      "ms": 1135,
+      "data": {
+        "status": "ok",
+        "value": "qa_testing",
+        "reason": "The user explicitly describes UI regression testing of their own web app, which matches the QA testing category.",
+        "confidence": 0.98
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='Comparing a few testing tools this quarter.', field='why_now_stage')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "Comparing a few testing tools this quarter.",
+        "field": "why_now_stage"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "why_now_stage=evaluating",
+      "mock": false,
+      "ms": 1615,
+      "data": {
+        "status": "ok",
+        "value": "evaluating",
+        "reason": "User says they are actively comparing a few testing tools this quarter, which indicates an active evaluation with a loose timeframe but no hard deadline.",
+        "confidence": 0.8
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_similar_signups",
+      "summary": "find_similar_signups()",
+      "mock": true,
+      "ms": null,
+      "data": {}
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_similar_signups",
+      "summary": "duplicate_of=recent_041",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "match",
+        "duplicate_of": "recent_041",
+        "reason": "same email domain as recent_041 (atlassian.com)"
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_company_website",
+      "summary": "find_company_website(name_or_domain='atlassian.com')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "name_or_domain": "atlassian.com"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_company_website",
+      "summary": "website=https://atlassian.com",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "found",
+        "website": "https://atlassian.com"
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 2: calls browse_company_site",
+      "mock": false,
+      "ms": 995,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "browse_company_site",
+      "summary": "browse_company_site(url='https://atlassian.com', questions=['What does the company do and what industry?', 'Team size / employee count?', 'Which external porta\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "url": "https://atlassian.com",
+        "questions": [
+          "What does the company do and what industry?",
+          "Team size / employee count?",
+          "Which external portals, vendors, payers or suppliers are mentioned?"
+        ]
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "browse_company_site",
+      "summary": "completed: Atlassian (Software Development)",
+      "mock": false,
+      "ms": 216546,
+      "data": {
+        "status": "completed",
+        "company_name": "Atlassian",
+        "what_they_do": "Atlassian sells collaboration, project and knowledge management, software development, and service management software to teams and organizations.",
+        "industry": "Software Development",
+        "employee_range_hint": "12,000+ Atlassians",
+        "portals_or_vendors_mentioned": [
+          "Slack",
+          "GitHub"
+        ],
+        "answers_to_questions": [
+          "Atlassian provides collaboration and work-management software, along with tools for software development and service delivery; its industry is Software Development.",
+          "The company page states \u201c12,000+ Atlassians.\u201d",
+          "The homepage explicitly mentions Slack and GitHub as external work tools. No payers, suppliers, or government systems were identified on the reviewed pages."
+        ],
+        "evidence_urls": [
+          "https://www.atlassian.com/",
+          "https://www.atlassian.com/company",
+          "https://www.atlassian.com/software"
+        ],
+        "run_id": null,
+        "recording_url": null
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 3: calls get_benchmarks",
+      "mock": false,
+      "ms": 884,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "get_benchmarks",
+      "summary": "get_benchmarks(industry='Software Development', segment='qa_testing')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "industry": "Software Development",
+        "segment": "qa_testing"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "get_benchmarks",
+      "summary": "spend_same_industry_usd=150, spend_same_use_case_usd=60",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "ok",
+        "avg_monthly_spend_same_industry_usd": 150,
+        "avg_monthly_spend_same_use_case_usd": 60
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 4: calls submit_facts",
+      "mock": false,
+      "ms": 3705,
+      "data": null
+    },
+    {
+      "kind": "facts",
+      "tool": null,
+      "summary": "agent submitted 5 fact(s): industry=Software Development, employee_range=12,000+ Atlassians, company_description=Atlassian sells collaboration, project and kno\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "facts": [
+          {
+            "name": "industry",
+            "value": "Software Development",
+            "evidence": "Atlassian sells collaboration, project and knowledge management, software development, and service management software.",
+            "source_url": "https://www.atlassian.com/",
+            "confidence": 0.9
+          },
+          {
+            "name": "employee_range",
+            "value": "12,000+ Atlassians",
+            "evidence": "Company page states \"12,000+ Atlassians.\"",
+            "source_url": "https://www.atlassian.com/company",
+            "confidence": 0.85
+          },
+          {
+            "name": "company_description",
+            "value": "Atlassian sells collaboration, project and knowledge management, software development, and service management software to teams and organizations.",
+            "evidence": "Homepage and software pages describe these product lines.",
+            "source_url": "https://www.atlassian.com/software",
+            "confidence": 0.9
+          },
+          {
+            "name": "company_name",
+            "value": "Atlassian",
+            "evidence": "Company name on atlassian.com",
+            "source_url": "https://www.atlassian.com/",
+            "confidence": 0.95
+          },
+          {
+            "name": "websites_estimate",
+            "value": 2,
+            "evidence": "Homepage explicitly mentions Slack and GitHub as external work tools; no payers, suppliers or government systems identified.",
+            "source_url": "https://www.atlassian.com/",
+            "confidence": 0.4
+          }
+        ],
+        "notes": "Form text classified: use_case_segment=qa_testing (0.98), why_now_stage=evaluating (0.8). find_similar_signups returned a possible duplicate: recent_041 (same email domain atlassian.com). Benchmarks (Software Development / qa_testing): avg monthly spend same industry $150, same use case $60. Current workflow not found from the site; the form only says UI regression testing for their web app and comparing testing tools this quarter."
+      }
+    }
+  ],
+  "status": "live",
+  "site_unavailable": false,
+  "agent_verdict": {
+    "route": "self_serve",
+    "confidence": 0.72,
+    "reasoning": "UI regression testing is a rarely-good fit with very low volume (<10 runs/week) and low same-use-case spend ($60), and a duplicate signup from this domain (recent_041) suggests Atlassian is already in the pipeline. The demo request and Atlassian's strategic value are real, but this is a tool comparison from one engineer with no successful run yet, so it doesn't justify scarce AE time.",
+    "key_factors": [
+      "QA testing: poor fit, low volume",
+      "Duplicate of existing atlassian.com lead",
+      "Demo request and brand value not enough"
+    ]
+  }
+}

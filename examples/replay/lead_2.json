@@ -1,0 +1,373 @@
+{
+  "facts": [
+    {
+      "name": "employer",
+      "value": "Feeser's Food Distributors",
+      "evidence": "person lookup for demo.lead2.ops@gmail.com",
+      "source": "resolve_person",
+      "source_url": null,
+      "confidence": 0.85,
+      "mock": true
+    },
+    {
+      "name": "title",
+      "value": "Head of Operations",
+      "evidence": "person lookup for demo.lead2.ops@gmail.com",
+      "source": "resolve_person",
+      "source_url": null,
+      "confidence": 0.85,
+      "mock": true
+    },
+    {
+      "name": "website",
+      "value": "https://feesers.com",
+      "evidence": "person lookup for demo.lead2.ops@gmail.com",
+      "source": "resolve_person",
+      "source_url": null,
+      "confidence": 0.85,
+      "mock": true
+    },
+    {
+      "name": "use_case_segment",
+      "value": "documents",
+      "evidence": "Logging into ~40 supplier portals weekly to download invoices for AP reconciliation is document collection from portals.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.96,
+      "mock": false
+    },
+    {
+      "name": "why_now_stage",
+      "value": "deadline",
+      "evidence": "The AP clerk just left and month-end close is in three weeks, which is both a departure and a near-term date forcing action.",
+      "source": "classify_text",
+      "source_url": null,
+      "confidence": 0.95,
+      "mock": false
+    },
+    {
+      "name": "spend_same_industry_usd",
+      "value": 650,
+      "evidence": "average spend of Wholesale customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "spend_same_use_case_usd",
+      "value": 700,
+      "evidence": "average spend of documents customers",
+      "source": "get_benchmarks",
+      "source_url": null,
+      "confidence": 1.0,
+      "mock": true
+    },
+    {
+      "name": "company_name",
+      "value": "Feeser's Food Distributors",
+      "evidence": "Site header/company name; resolved from the signup email",
+      "source": "agent",
+      "source_url": "https://www.feesers.com/",
+      "confidence": 0.9,
+      "mock": false
+    },
+    {
+      "name": "industry",
+      "value": "Wholesale",
+      "evidence": "Broadline wholesale foodservice distributor supplying food, beverages, supplies and equipment to restaurants, schools and healthcare facilities",
+      "source": "agent",
+      "source_url": "https://www.feesers.com/why-feesers/about-us/",
+      "confidence": 0.8,
+      "mock": false
+    },
+    {
+      "name": "company_description",
+      "value": "Wholesale food, beverage and foodservice supplies and equipment distributor serving restaurants and other foodservice businesses across the Mid-Atlantic.",
+      "evidence": "Feeser's sells and delivers wholesale food, beverages, and foodservice supplies and equipment to restaurants and other foodservice businesses and facilities across the Mid-Atlantic.",
+      "source": "agent",
+      "source_url": "https://www.feesers.com/",
+      "confidence": 0.9,
+      "mock": false
+    },
+    {
+      "name": "websites_estimate",
+      "value": 27,
+      "evidence": "The site's brands/suppliers page lists about 27 named suppliers (General Mills, Hormel, Tyson, Cargill, etc.). The list may be truncated. The signup itself says ~40 supplier portals.",
+      "source": "agent",
+      "source_url": "https://www.feesers.com/why-feesers/our-brands/",
+      "confidence": 0.4,
+      "mock": false
+    }
+  ],
+  "trace": [
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 1: calls resolve_person, classify_text, classify_text, find_similar_signups",
+      "mock": false,
+      "ms": 2035,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "resolve_person",
+      "summary": "resolve_person(email='demo.lead2.ops@gmail.com', full_name='Sam Okafor')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "email": "demo.lead2.ops@gmail.com",
+        "full_name": "Sam Okafor"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "resolve_person",
+      "summary": "employer=Feeser's Food Distributors, title=Head of Operations, website=https://feesers.com",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "found",
+        "employer": "Feeser's Food Distributors",
+        "title": "Head of Operations",
+        "website": "https://feesers.com"
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='pull invoices from ~40 supplier portals every week so AP can reconcile them', field='use_case_segment')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "pull invoices from ~40 supplier portals every week so AP can reconcile them",
+        "field": "use_case_segment"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "use_case_segment=documents",
+      "mock": false,
+      "ms": 1017,
+      "data": {
+        "status": "ok",
+        "value": "documents",
+        "reason": "Logging into ~40 supplier portals weekly to download invoices for AP reconciliation is document collection from portals.",
+        "confidence": 0.96
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "classify_text",
+      "summary": "classify_text(text='Our AP clerk just left and month-end close is in three weeks.', field='why_now_stage')",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "text": "Our AP clerk just left and month-end close is in three weeks.",
+        "field": "why_now_stage"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "classify_text",
+      "summary": "why_now_stage=deadline",
+      "mock": false,
+      "ms": 1168,
+      "data": {
+        "status": "ok",
+        "value": "deadline",
+        "reason": "The AP clerk just left and month-end close is in three weeks, which is both a departure and a near-term date forcing action.",
+        "confidence": 0.95
+      }
+    },
+    {
+      "kind": "tool_call",
+      "tool": "find_similar_signups",
+      "summary": "find_similar_signups()",
+      "mock": true,
+      "ms": null,
+      "data": {}
+    },
+    {
+      "kind": "tool_result",
+      "tool": "find_similar_signups",
+      "summary": "no_match",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "no_match"
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 2: calls browse_company_site",
+      "mock": false,
+      "ms": 1513,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "browse_company_site",
+      "summary": "browse_company_site(url='https://feesers.com', questions=['What does the company do and what industry?', 'How many employees / team size?', 'Which suppliers, v\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "url": "https://feesers.com",
+        "questions": [
+          "What does the company do and what industry?",
+          "How many employees / team size?",
+          "Which suppliers, vendors, portals or carriers does it mention?"
+        ]
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "browse_company_site",
+      "summary": "completed: Feeser\u2019s Food Distributors (Wholesale)",
+      "mock": false,
+      "ms": 279318,
+      "data": {
+        "status": "completed",
+        "company_name": "Feeser\u2019s Food Distributors",
+        "what_they_do": "Feeser\u2019s sells and delivers wholesale food, beverages, and foodservice supplies and equipment to restaurants and other foodservice businesses and facilities across the Mid-Atlantic.",
+        "industry": "Wholesale",
+        "employee_range_hint": null,
+        "portals_or_vendors_mentioned": [
+          "General Mills",
+          "Hormel Foods",
+          "Tyson Foods",
+          "Unilever Food Solutions",
+          "A. Esposito Inc.",
+          "A La Henri, Inc.",
+          "AAK Foodservice",
+          "Ajinomoto Foods",
+          "American Foods Group, LLC",
+          "Athenos",
+          "Basic American Foods",
+          "Bell & Evans",
+          "Berry Global Inc.",
+          "Brakebush Brothers, Inc.",
+          "Brighton Farms",
+          "Campbell\u2019s",
+          "Cargill, Inc.",
+          "Chobani, LLC",
+          "Companions",
+          "Conagra Foodservice, Inc.",
+          "Copper Creek Cattle Company",
+          "Cortona",
+          "Daisy Brand",
+          "Dakota Growers Pasta Company, Inc.",
+          "Dart Container Corporation",
+          "Del Monte Foods, Inc.",
+          "Dole Packaged Foods, LLC"
+        ],
+        "answers_to_questions": [
+          "Feeser\u2019s is a broadline wholesale foodservice distributor, supplying food, beverages, and related supplies and equipment to businesses such as restaurants, schools, healthcare facilities, and other organizations; its industry is wholesale foodservice distribution.",
+          "The website does not state an employee count or team size. It says many staff members have been with the company for more than 20 years.",
+          "The site names the suppliers and brands listed in portals_or_vendors_mentioned. It does not mention specific external portals or carriers."
+        ],
+        "evidence_urls": [
+          "https://www.feesers.com/",
+          "https://www.feesers.com/why-feesers/about-us/",
+          "https://www.feesers.com/why-feesers/our-brands/",
+          "https://www.feesers.com/products/"
+        ],
+        "run_id": null,
+        "recording_url": null
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 3: calls get_benchmarks",
+      "mock": false,
+      "ms": 2688,
+      "data": null
+    },
+    {
+      "kind": "tool_call",
+      "tool": "get_benchmarks",
+      "summary": "get_benchmarks(industry='Wholesale', segment='documents')",
+      "mock": true,
+      "ms": null,
+      "data": {
+        "industry": "Wholesale",
+        "segment": "documents"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "get_benchmarks",
+      "summary": "spend_same_industry_usd=650, spend_same_use_case_usd=700",
+      "mock": true,
+      "ms": 0,
+      "data": {
+        "status": "ok",
+        "avg_monthly_spend_same_industry_usd": 650,
+        "avg_monthly_spend_same_use_case_usd": 700
+      }
+    },
+    {
+      "kind": "llm",
+      "tool": null,
+      "summary": "turn 4: calls submit_facts",
+      "mock": false,
+      "ms": 4021,
+      "data": null
+    },
+    {
+      "kind": "facts",
+      "tool": null,
+      "summary": "agent submitted 4 fact(s): company_name=Feeser's Food Distributors, industry=Wholesale, company_description=Wholesale food, beverage and foodservice supplies a\u2026",
+      "mock": false,
+      "ms": null,
+      "data": {
+        "facts": [
+          {
+            "name": "company_name",
+            "value": "Feeser's Food Distributors",
+            "evidence": "Site header/company name; resolved from the signup email",
+            "source_url": "https://www.feesers.com/",
+            "confidence": 0.9
+          },
+          {
+            "name": "industry",
+            "value": "Wholesale",
+            "evidence": "Broadline wholesale foodservice distributor supplying food, beverages, supplies and equipment to restaurants, schools and healthcare facilities",
+            "source_url": "https://www.feesers.com/why-feesers/about-us/",
+            "confidence": 0.8
+          },
+          {
+            "name": "company_description",
+            "value": "Wholesale food, beverage and foodservice supplies and equipment distributor serving restaurants and other foodservice businesses across the Mid-Atlantic.",
+            "evidence": "Feeser's sells and delivers wholesale food, beverages, and foodservice supplies and equipment to restaurants and other foodservice businesses and facilities across the Mid-Atlantic.",
+            "source_url": "https://www.feesers.com/",
+            "confidence": 0.9
+          },
+          {
+            "name": "websites_estimate",
+            "value": 27,
+            "evidence": "The site's brands/suppliers page lists about 27 named suppliers (General Mills, Hormel, Tyson, Cargill, etc.). The list may be truncated. The signup itself says ~40 supplier portals.",
+            "source_url": "https://www.feesers.com/why-feesers/our-brands/",
+            "confidence": 0.4
+          }
+        ],
+        "notes": "The site doesn't state an employee count. The person was resolved as Head of Operations at Feeser's. No duplicate signup was found. The websites_estimate is based on the supplier names listed on the site, which doesn't mention specific portals."
+      }
+    }
+  ],
+  "status": "live",
+  "site_unavailable": false,
+  "agent_verdict": {
+    "route": "ae",
+    "confidence": 0.82,
+    "reasoning": "Pulling invoices from ~40 supplier portals weekly is a core Skyvern fit, with meaningful volume (100\u20131,000 runs/week), a manual team process today, a hard month-end deadline, and a first successful run within 2 days. The signup uses a gmail address, but a person lookup confirmed the Head of Operations role at Feeser's, so the AE time looks justified.",
+    "key_factors": [
+      "Invoice retrieval from ~40 portals",
+      "Month-end deadline in 3 weeks",
+      "Early success: first run in 2 days"
+    ]
+  }
+}
