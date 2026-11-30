@@ -1,5 +1,5 @@
 [
-  {"id": "lead_1", "email": "dana.ruiz@agshealth.com", "full_name": "Dana Ruiz",
+  {"id": "lead_1", "email": "demo.lead1@agshealth.com", "full_name": "Dana Ruiz",
    "role": "Operations", "who_its_for": "My company",
    "use_cases": ["Healthcare portals", "Download documents"],
    "planned_runs_per_week": "100 to 1,000 a week",
@@ -7,7 +7,7 @@
    "demo_requested": true, "heard_about_us_from": "Search engine",
    "why_now_text": "Our team of 6 spends every Monday pulling remittances from payer portals. We want this live before Q1."},
 
-  {"id": "lead_2", "email": "sam.okafor.ops@gmail.com", "full_name": "Sam Okafor",
+  {"id": "lead_2", "email": "demo.lead2.ops@gmail.com", "full_name": "Sam Okafor",
    "role": "Operations", "who_its_for": "Myself",
    "use_cases": ["Something else"],
    "use_case_text": "pull invoices from ~40 supplier portals every week so AP can reconcile them",
@@ -15,7 +15,7 @@
    "heard_about_us_from": "AI assistant",
    "why_now_text": "Our AP clerk just left and month-end close is in three weeks."},
 
-  {"id": "lead_3", "email": "jordan.chen@atlassian.com", "full_name": "Jordan Chen",
+  {"id": "lead_3", "email": "demo.lead3@atlassian.com", "full_name": "Jordan Chen",
    "role": "Engineer or developer", "who_its_for": "My team",
    "use_cases": ["Something else"],
    "use_case_text": "UI regression testing for our web app",
@@ -23,7 +23,7 @@
    "demo_requested": true, "heard_about_us_from": "GitHub",
    "why_now_text": "Comparing a few testing tools this quarter."},
 
-  {"id": "lead_4", "email": "alex.student2027@gmail.com", "full_name": "Alex Kim",
+  {"id": "lead_4", "email": "demo.lead4.student@gmail.com", "full_name": "Alex Kim",
    "role": "Something else", "who_its_for": "School",
    "use_cases": ["Apply to jobs"], "planned_runs_per_week": "Not sure yet",
    "heard_about_us_from": "YouTube or a video"},

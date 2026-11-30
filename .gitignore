@@ -13,3 +13,5 @@ out/
 BUILD.md
 CLAUDE.md
 NOTES.md
+# macOS folder metadata
+.DS_Store

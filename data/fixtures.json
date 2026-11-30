@@ -1,7 +1,7 @@
 {
   "_readme": "Mock data for the demo. People are fictional contacts at real companies; nothing contacts them. The 'skyvern' entries are seeded from the public websites and should be overwritten with the real output of the first successful live run, so --mock-skyvern replays real Skyvern data.",
   "people": {
-    "sam.okafor.ops@gmail.com": {
+    "demo.lead2.ops@gmail.com": {
       "employer": "Feeser's Food Distributors",
       "title": "Head of Operations",
       "website": "https://feesers.com",
@@ -52,7 +52,7 @@
   "recent_signups": [
     {
       "id": "recent_041",
-      "email": "a.patel@atlassian.com",
+      "email": "demo.colleague@atlassian.com",
       "role": "Engineer or developer",
       "use_cases": [
         "Something else"

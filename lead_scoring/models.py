@@ -49,7 +49,7 @@ Dimension = Literal["fit", "need", "readiness"]
 Route = Literal["ae", "self_serve"]
 SignalSource = Literal["form", "agent", "form+agent", "usage"]
 EnrichmentStatus = Literal["cached", "live", "partial", "failed"]
-TraceKind = Literal["usage", "llm", "tool_call", "tool_result", "facts", "budget", "error", "cache"]
+TraceKind = Literal["usage", "replay", "llm", "tool_call", "tool_result", "facts", "budget", "error", "cache"]
 
 # A signal score: 0 negative, 1 weak, 2 moderate, 3 strong.
 Score = Annotated[int, Field(ge=0, le=3)]
@@ -186,7 +186,7 @@ class ScoreResult(BaseModel):
     top_drivers: list[str]  # e.g. "use_case_segment=3 (agent)"
     missing: list[str]  # signal names still unknown
     flags: list[str]
-    enrichment: Literal["none", "cached", "live", "partial", "failed"]
+    enrichment: Literal["none", "cached", "live", "partial", "failed", "replay"]
     ae_brief: str | None = None
     trace: list[TraceEvent] = []
     # Shadow verdict: Claude's own call, shown next to `route` for comparison. It never changes `route`.

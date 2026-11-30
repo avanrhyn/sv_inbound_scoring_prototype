@@ -1,6 +1,13 @@
-"""Disk cache for agent results: one JSON file per lead, holding its facts, trace and shadow verdict.
+"""Save and load the agent's facts (and shadow verdict) for a lead.
 
-Reruns (for example after a config change) read the file instead of calling the agent again.
+DEMO: One JSON file per lead in .cache/agent/ on this machine. Lets the demo
+      re-rank instantly after a config change, and gives a backup if a
+      live Skyvern run is slow.
+PRODUCTION: A shared fact store (one row per fact, with source and
+      fetched_at). Facts expire by type, company facts are keyed by domain
+      so colleagues share them, and rescoring always reads from here.
+REPLAY: examples/replay/ holds a published, cleaned copy of one recorded run
+      per lead (see scripts/export_replay.py). --replay reads it by lead id.
 """
 
 from __future__ import annotations
@@ -11,7 +18,9 @@ from pathlib import Path
 from lead_scoring.config import ScoringConfig
 from lead_scoring.models import AgentVerdict, EnrichmentResult, Signup
 
-CACHE_DIR = Path(__file__).resolve().parents[2] / ".cache" / "agent"
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+CACHE_DIR = PROJECT_DIR / ".cache" / "agent"
+REPLAY_DIR = PROJECT_DIR / "examples" / "replay"
 CACHE_KEY_LENGTH = 12
 
 
@@ -40,6 +49,22 @@ def save(path: Path, result: EnrichmentResult) -> None:
     """Store an agent result for next time."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(result.model_dump_json(indent=2))
+
+
+def load_replay(signup_id: str) -> EnrichmentResult | None:
+    """A recorded agent run for a lead from examples/replay/, or None if there isn't one.
+
+    Looked up by lead id only, ignoring any hash in the file name, so a recording made once keeps
+    working after the prompt version changes.
+    """
+    exact = REPLAY_DIR / f"{signup_id}.json"
+    if exact.exists():
+        return EnrichmentResult.model_validate_json(exact.read_text())
+
+    # A file copied straight from the cache is named like "lead_2-1a2b3c4d5e6f.json".
+    for path in sorted(REPLAY_DIR.glob(f"{signup_id}-*.json")):
+        return EnrichmentResult.model_validate_json(path.read_text())
+    return None
 
 
 def save_verdict(signup: Signup, cfg: ScoringConfig, mock_skyvern: bool, verdict: AgentVerdict) -> None:

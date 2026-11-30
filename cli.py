@@ -1,7 +1,9 @@
 """Command-line interface: score the demo leads and show the queue, or explain one lead.
 
-    python cli.py run data/demo_leads.json [--no-agent | --compare] [--refresh] [--mock-skyvern] [--config PATH]
-    python cli.py one lead_2 [--trace] [--refresh] [--mock-skyvern] [--leads PATH] [--config PATH]
+    python cli.py run data/demo_leads.json [--no-agent | --compare] [--replay] [--refresh] [--mock-skyvern] [--config PATH]
+    python cli.py one lead_2 [--trace] [--replay] [--refresh] [--mock-skyvern] [--leads PATH] [--config PATH]
+
+--replay shows a recorded agent run from examples/replay/: no API keys and no live calls.
 """
 
 from __future__ import annotations
@@ -38,6 +40,9 @@ NoAgentOption = Annotated[bool, typer.Option("--no-agent", help="Score from the 
 RefreshOption = Annotated[bool, typer.Option("--refresh", help="Ignore cached agent results.")]
 MockSkyvernOption = Annotated[bool, typer.Option("--mock-skyvern", help="Use fixture data instead of live Skyvern.")]
 ConfigOption = Annotated[Path, typer.Option("--config", help="Scoring config file to use.")]
+ReplayOption = Annotated[
+    bool, typer.Option("--replay", help="Use a recorded agent run from examples/replay/. No API keys, no live calls.")
+]
 
 
 @app.callback()
@@ -57,24 +62,32 @@ def run(
     refresh: RefreshOption = False,
     mock_skyvern: MockSkyvernOption = False,
     config: ConfigOption = DEFAULT_CONFIG_PATH,
+    replay: ReplayOption = False,
 ) -> None:
     """Score every lead and print the queue: AE leads first, highest total first."""
     cfg = load_config_or_exit(config)
     if compare and no_agent:
         exit_with_error("--compare already includes a form-only pass, so drop --no-agent.")
+    if replay and no_agent:
+        exit_with_error("--replay shows a recorded agent run, so drop --no-agent.")
     use_agent = not no_agent
-    check_api_keys(use_agent, mock_skyvern)
+
+    # Replay never makes live calls, so it needs no keys.
+    if not replay:
+        check_api_keys(use_agent, mock_skyvern)
     signups = load_leads(leads)
 
     if compare:
-        console.print(compare_table(compare_leads(signups, cfg, refresh, mock_skyvern)))
+        console.print(compare_table(compare_leads(signups, cfg, refresh, mock_skyvern, replay)))
         return
 
     results = []
     for signup in signups:
         # A live agent run takes minutes, so show which lead we're on.
         with console.status(f"Scoring {signup.id}..."):
-            result = score_signup(signup, cfg, use_agent=use_agent, refresh=refresh, mock_skyvern=mock_skyvern)
+            result = score_signup(
+                signup, cfg, use_agent=use_agent, refresh=refresh, mock_skyvern=mock_skyvern, replay=replay
+            )
         results.append(result)
 
     results = sorted(results, key=queue_order)
@@ -86,14 +99,14 @@ def run(
 
 
 def compare_leads(
-    signups: list[Signup], cfg: ScoringConfig, refresh: bool, mock_skyvern: bool
+    signups: list[Signup], cfg: ScoringConfig, refresh: bool, mock_skyvern: bool, replay: bool
 ) -> list[tuple[ScoreResult, ScoreResult]]:
     """Score each lead twice, form only and with the agent, to show exactly what the agent adds."""
     pairs = []
     for signup in signups:
         form_only = score_signup(signup, cfg, use_agent=False)
         with console.status(f"Enriching {signup.id}..."):
-            with_agent = score_signup(signup, cfg, refresh=refresh, mock_skyvern=mock_skyvern)
+            with_agent = score_signup(signup, cfg, refresh=refresh, mock_skyvern=mock_skyvern, replay=replay)
         pairs.append((form_only, with_agent))
     return pairs
 
@@ -106,15 +119,21 @@ def one(
     refresh: RefreshOption = False,
     mock_skyvern: MockSkyvernOption = False,
     config: ConfigOption = DEFAULT_CONFIG_PATH,
+    replay: ReplayOption = False,
 ) -> None:
     """Score one lead and explain it: the agent's steps, every signal, the route and the AE brief."""
     cfg = load_config_or_exit(config)
-    check_api_keys(use_agent=True, mock_skyvern=mock_skyvern)
+
+    # Replay never makes live calls, so it needs no keys.
+    if not replay:
+        check_api_keys(use_agent=True, mock_skyvern=mock_skyvern)
     signup = find_lead(load_leads(leads), lead_id)
 
-    # With --trace, each agent step is printed the moment it happens.
+    # With --trace, each agent step is printed the moment it happens (or, with --replay, as recorded).
     on_event = print_trace_event if trace else None
-    result = score_signup(signup, cfg, refresh=refresh, mock_skyvern=mock_skyvern, on_event=on_event)
+    result = score_signup(
+        signup, cfg, refresh=refresh, mock_skyvern=mock_skyvern, on_event=on_event, replay=replay
+    )
     print_breakdown(result, cfg)
 
 
@@ -338,6 +357,9 @@ def print_trace_event(event: TraceEvent) -> None:
         # Usage comes from our own fact store before the agent starts; the agent never fetches it.
         label = f"  [dim]{FACT_STORE_LABEL}[/dim]" if event.mock else ""
         console.print(f"[dim]· {summary}[/dim]{label}")
+    elif event.kind == "replay":
+        # Header for --replay: everything after it was recorded earlier, not run now.
+        console.print(f"[bold]{summary}[/bold]")
     elif event.kind == "tool_call":
         console.print(f"  → {summary}{mock}")
     elif event.kind == "tool_result":

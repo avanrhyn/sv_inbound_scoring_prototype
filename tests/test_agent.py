@@ -58,7 +58,7 @@ def turn(*calls: tuple[str, dict[str, Any]]) -> LLMResponse:
 
 
 # A mock lookup that records facts: the fixtures have a person behind this email.
-LOOKUP = ("resolve_person", {"email": "sam.okafor.ops@gmail.com"})
+LOOKUP = ("resolve_person", {"email": "demo.lead2.ops@gmail.com"})
 SUBMIT_INDUSTRY = (
     "submit_facts",
     {"facts": [{"name": "industry", "value": "Hospitals and Health Care", "evidence": "home page",

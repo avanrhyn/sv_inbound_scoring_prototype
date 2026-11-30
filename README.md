@@ -1,4 +1,8 @@
-# Skyvern lead scoring prototype
+# Agentic lead scoring: agents gather evidence, code decides
+
+> A working prototype of an inbound lead scoring model, built as a case study for Skyvern (AI browser automation). An AI agent researches each signup using Skyvern to read the company's website; deterministic, config-driven code turns that evidence into scores and a route.
+
+![tests](https://github.com/avanrhyn/sv_inbound_scoring_prototype/actions/workflows/tests.yml/badge.svg)
 
 ## The rule
 
@@ -26,8 +30,20 @@ Python 3.11+.
 ```bash
 python -m venv venv && source venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env        # add ANTHROPIC_API_KEY and SKYVERN_API_KEY
 pytest -q                   # offline, no keys needed
+```
+
+**No API keys?** Replay a recorded run:
+
+```bash
+python cli.py run data/demo_leads.json --replay       # full agent results from a recorded run, no keys needed
+python cli.py one lead_2 --trace --replay             # the hidden-gem lead, step by step
+```
+
+**With keys** (live Claude and Skyvern):
+
+```bash
+cp .env.example .env        # add ANTHROPIC_API_KEY and SKYVERN_API_KEY
 python cli.py run data/demo_leads.json --no-agent
 ```
 
@@ -57,7 +73,19 @@ The five demo leads each test one design decision:
 | lead_4 | Student | Knocked out first, so the agent is never called |
 | lead_5 | Work email on a domain that doesn't resolve | Fails safe: still routed, with `site_unavailable` visible |
 
+> Contacts are fictional. The companies are real so that Skyvern has a real website to read; nothing in this repo contacts anyone.
+
+## Results
+
+<!-- TODO(Anton): paste the `run --compare --replay` table here, or a screenshot -->
+
+<!-- TODO(Anton): one shadow-verdict disagreement, with Claude's reasoning -->
+
+<!-- TODO(Anton): measured latency and cost per enriched lead -->
+
 ## Design decisions
+
+How the design evolved, and why: see [DECISIONS.md](DECISIONS.md).
 
 | Decision | Why | Rejected alternative |
 |---|---|---|
@@ -122,13 +150,13 @@ No change to the scoring code. New evidence sources are cheap to add; what a fac
 
 ## What I'd do next
 
-**What the 300-row sample CSV shows.** It can't drive the prototype (no email domain, company or
-free text), but it shows where the gaps are:
+**What a sample of real signups showed.** It couldn't drive the prototype (no email domain, company
+name or free text), but it showed where the gaps are:
 
-- 225 of 300 signups have unknown company size and industry, so Fit and Need can't be scored without enrichment.
-- 96 picked only "Something else" and 34 ticked every use case: the main Fit signal is empty for 4 in 10 signups.
-- 12 rows are identical (same answers, same week): a bot, one person signing up repeatedly, or a team onboarding. Hence the duplicate check.
-- 229 of 300 chose "Myself", including 25 of 38 PQLs and 13 of 28 paid accounts, so "Myself" can't be a knockout.
+- Most signups had unknown company size and industry, so Fit and Need can't be scored without enrichment.
+- A large share gave a vague use case ("Something else" only, or every option ticked), so the main Fit signal is often empty.
+- A run of identical rows (same answers, same week): a bot, one person signing up repeatedly, or a team onboarding. Hence the duplicate check.
+- Most signups, including most of the ones that later converted, said the product was "for myself", so "Myself" can't be a knockout.
 
 **Next steps.**
 
@@ -149,3 +177,7 @@ The same `score_signup()` runs in production; only the caller and the storage ch
 5. Product events (first run, saved credentials, volume) trigger a rescore.
 6. Every fact is stored in a shared fact store (one row per fact, with evidence and fetched_at). Company facts are keyed by domain, so colleagues share them. The local cache stands in for this.
 7. Monitoring: cost per lead, enrichment failure rate, agent latency, route mix, AE acceptance rate.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

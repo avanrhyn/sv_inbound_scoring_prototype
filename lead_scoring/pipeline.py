@@ -26,11 +26,13 @@ def score_signup(
     mock_skyvern: bool = False,
     on_event: OnEvent | None = None,
     llm: LLM | None = None,
+    replay: bool = False,
 ) -> ScoreResult:
     """Score one signup end to end: knockout, enrichment, scoring, routing, shadow verdict, brief.
 
     It's the single entry point, so the CLI, the tests and a production webhook all run the same code.
     `llm` is only passed by tests (a scripted fake); normally the real Claude client is created when needed.
+    `replay` uses a recorded agent run from examples/replay/ instead of a live one (no keys, no live calls).
     """
     # Usage is our own first-party data, read fresh from the fact store on every run (never from the
     # agent cache). So a new usage event rescores the lead without calling the agent.
@@ -46,6 +48,10 @@ def score_signup(
     # Form-only scoring (--no-agent): no agent and no shadow verdict, but usage still counts (it's free).
     if not use_agent:
         return with_brief(scoring.score(signup, usage_facts, cfg), signup)
+
+    # Replay (--replay): show a recorded agent run, for visitors without API keys. Never calls Claude or Skyvern.
+    if replay:
+        return score_from_replay(signup, usage_facts, usage_event, cfg, on_event)
 
     # The agent works only on the signals the form left unknown. There are always some, because
     # industry and spend can only come from the agent.
@@ -83,6 +89,55 @@ def usage_trace_event(usage_facts: list[Fact]) -> TraceEvent:
         summary = "usage facts: " + ", ".join(parts)
     # In the demo the fact store is a fixture file, so the line is labelled as mock data.
     return TraceEvent(kind="usage", summary=summary, mock=True)
+
+
+def score_from_replay(
+    signup: Signup,
+    usage_facts: list[Fact],
+    usage_event: TraceEvent,
+    cfg: ScoringConfig,
+    on_event: OnEvent | None,
+) -> ScoreResult:
+    """Score a lead from a recorded agent run, so anyone can see the agent's work without API keys.
+
+    Never calls Claude or Skyvern. A lead with no recording is scored on the form (plus usage) and flagged.
+    """
+    recording = load_replay_safely(signup)
+    if recording is None:
+        result = scoring.score(signup, usage_facts, cfg)
+        result = result.model_copy(update={"flags": result.flags + ["no_replay"]})
+        return with_brief(result, signup)
+
+    # Show the recorded steps one by one, under a header that makes clear none of them are live.
+    header = TraceEvent(kind="replay", summary="Replaying a recorded run (no live calls)")
+    if on_event is not None:
+        on_event(header)
+        for event in recording.trace:
+            on_event(event)
+
+    # Recorded agent facts plus today's usage facts, scored with today's config.
+    facts = recording.facts + usage_facts
+    result = scoring.score(signup, facts, cfg)
+    result = result.model_copy(
+        update={
+            "enrichment": "replay",
+            "trace": [usage_event, header] + recording.trace,
+            "flags": result.flags + enrichment_flags(recording),
+        }
+    )
+
+    # The recorded shadow verdict, if there is one. Nothing is asked for live.
+    if recording.agent_verdict is not None:
+        result = with_verdict(result, recording.agent_verdict)
+    return with_brief(result, signup)
+
+
+def load_replay_safely(signup: Signup) -> EnrichmentResult | None:
+    """The lead's recorded agent run, or None if there isn't one or it can't be read."""
+    try:
+        return cache.load_replay(signup.id)
+    except Exception:  # noqa: BLE001 -- a broken recording falls back to form-only, never crashes
+        return None
 
 
 def run_agent_safely(

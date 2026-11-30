@@ -3,6 +3,7 @@ name = "skyvern-lead-scoring"
 version = "0.1.0"
 description = "Inbound lead scoring prototype: a deterministic scoring core with a bounded Skyvern enrichment agent."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.14",
@@ -18,7 +19,7 @@ dependencies = [
 dev = ["pytest>=8"]
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
